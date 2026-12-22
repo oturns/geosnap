@@ -266,6 +266,7 @@ def _raw_frame():
             "GEOID": ["01001020100", "01001020200"],
             "B01003_001E": [1000.0, 2000.0],          # n_total_pop
             "B25002_001E": [400.0, 500.0],            # n_total_housing_units
+            "B25002_002E": [320.0, 400.0],            # n_occupied_housing_units
             "B25003_002E": [250.0, 300.0],            # n_owner_occupied_housing_units
             "B23001_007E": [10.0, 20.0],              # a term of n_employed_over_16
             "B23001_014E": [5.0, 6.0],                # another term
@@ -284,8 +285,8 @@ def test_process_acs_computes_counts_and_rates():
     assert out.index.name == "GEOID"
     assert out.crs == "EPSG:4269"
     assert out["n_total_pop"].tolist() == [1000, 2000]
-    # the corrected formula divides owner-occupied units by *total* units
-    assert out["p_owner_occupied_units"].tolist() == [62.5, 60.0]
+    # the homeownership rate: owner-occupied over *occupied* units
+    assert out["p_owner_occupied_units"].tolist() == [78.125, 75.0]
 
 
 def test_process_acs_keeps_components_of_summed_relations():

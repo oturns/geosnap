@@ -61,7 +61,7 @@ n_widowed_divorced,"widowed, divorced, and separated",,wds,,SF3,P0270005+P027001
 n_total_families,total families,,family,FAMSUB,SF3,P0040001,SF1,P031001,B17010_001E,"Housing, Age, & Marital Status",denominator for calculating % female-headed families w/ children
 n_female_headed_families,female-headed families with children,,fhh,NFFH,SF3,P0190005,SF1,P035016,B17010_017E+B17010_037E,"Housing, Age, & Marital Status",numerator for calculating % female-headed families w/ children
 p_vacant_housing_units,percentage of vacant housing units,p_vacant_housing_units=n_vacant_housing_units / n_total_housing_units*100,pvac,,,,,,,"Housing, Age, & Marital Status",
-p_owner_occupied_units,percentage of owner-occupied housing units,p_owner_occupied_units=n_owner_occupied_housing_units / n_total_housing_units*100,pown,,,,,,,"Housing, Age, & Marital Status",
+p_owner_occupied_units,percentage of owner-occupied housing units,p_owner_occupied_units=n_owner_occupied_housing_units / n_occupied_housing_units*100,pown,,,,,,,"Housing, Age, & Marital Status",
 p_housing_units_multiunit_structures,percentage of housing units in multi-unit structures,p_housing_units_multiunit_structures=n_housing_units_multiunit_structures / n_housing_units_multiunit_structures_denom*100,pmulti,,,,,,,"Housing, Age, & Marital Status",
 p_structures_30_old,percentage of structures built more than 30 years ago,p_structures_30_old=n_structures_30_old / n_housing_units_multiunit_structures_denom*100,p30old,,,,,,,"Housing, Age, & Marital Status",
 p_household_recent_move,percentage of household heads moved into unit less than 10 years ago,p_household_recent_move=n_household_recent_move / n_total_households*100,p10yrs,,,,,,,"Housing, Age, & Marital Status",
