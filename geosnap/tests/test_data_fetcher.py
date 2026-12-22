@@ -16,7 +16,7 @@ class DummyConnection:
 
     def read_parquet(self, path, table_name=None):
         self.calls.append((path, table_name))
-        if self.raise_on_local and str(path).startswith("/"):
+        if self.raise_on_local and not str(path).startswith("s3://"):
             raise Exception("Geoparquet metadata does not have a version")
         return {"path": path, "table_name": table_name}
 

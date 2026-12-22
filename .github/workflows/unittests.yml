@@ -18,7 +18,6 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         environment-file:
-          - .ci/311.yml
           - .ci/312.yml
           - .ci/313.yml
           - .ci/314.yml
@@ -43,16 +42,23 @@ jobs:
           micromamba-version: 'latest'
 
       - name: Install geosnap
-        run: pip install -e . --no-deps ;python geosnap/tests/_dl_data.py;
+        run: |
+          pip install -e . --no-deps
+          python geosnap/tests/_dl_data.py
+          # install the duckdb extensions once, before the parallel workers race to
+          python -c "from geosnap import DataStore; DataStore()"
         env:
           COMBO_DATA: ${{ secrets.COMBO_DATA }}
   
       - name: Test geosnap
+        env:
+          MPLBACKEND: Agg
         run: |
           pytest --cov \
            -v \
            -r a \
            -n auto \
+           --dist loadgroup \
            --color yes \
            --cov geosnap \
            --cov-append \

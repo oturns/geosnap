@@ -10,6 +10,8 @@ import os
 import pytest
 from numpy.testing import assert_almost_equal
 import osmnx as ox
+import requests
+from osmnx._errors import ResponseStatusCodeError
 
 def get_data():
     if not os.path.exists("./41740.h5"):
@@ -63,34 +65,57 @@ def test_isos_from_gdf_shapely():
     )
     assert_almost_equal(t.area.astype(float).round(8).tolist()[0], 0.00012474)
 
-def test_network_constructor():
-    tracts = get_acs(DataStore(), county_fips='48301', level='tract', years=2015)
-    walk_net = get_network_from_gdf(tracts)
-    # this will grow depending on the size of the OSM network when tested...
-    assert walk_net.edges_df.shape[0] > 800
 
-def test_isos_with_edges():
-    tracts = get_acs(DataStore(), county_fips='48301', level='tract', years=2015)
-    walk_net = get_network_from_gdf(tracts)
-    type(walk_net)
-    facilities = ox.features.features_from_polygon(
-    tracts.union_all(), {"amenity": "fuel"}
-)
-    #facilities = facilities[facilities.geometry.type == "Point"]
-    alpha = isochrones_from_gdf(
-    facilities, network=walk_net, threshold=2000, use_edges=True
-)
-    print(alpha.area.round(8))
-    # this will grow depending on the size of the OSM network when tested...
-    assert alpha.area.round(8).iloc[0] >= 0.00032474
+@pytest.fixture(scope="module")
+def loving_county():
+    """Tracts and walk network for Loving County, TX, from the live Overpass API.
 
-def test_project_network():   
-    tracts = get_acs(DataStore(), county_fips='48301', level='tract', years=2015)
-    walk_net = get_network_from_gdf(tracts)
-    # this will grow depending on the size of the OSM network when tested...
+    OSM is edited continuously, so tests check the structure of the network and
+    not its size, and an Overpass outage skips them.
+    """
+    tracts = get_acs(DataStore(), county_fips="48301", level="tract", years=2015)
+    try:
+        walk_net = get_network_from_gdf(tracts)
+        facilities = ox.features.features_from_polygon(
+            tracts.union_all(), {"amenity": "fuel"}
+        )
+    except (ResponseStatusCodeError, requests.exceptions.RequestException) as e:
+        pytest.skip(f"Overpass API unavailable: {e}")
+    return tracts, walk_net, facilities
+
+
+@pytest.mark.xdist_group(name="overpass")
+def test_network_constructor(loving_county):
+    _, walk_net, _ = loving_county
+    edges, nodes = walk_net.edges_df, walk_net.nodes_df
+    assert len(edges) > 0
+    assert edges.geometry.notna().all()
+    assert edges["from"].isin(nodes.index).all()
+    assert edges["to"].isin(nodes.index).all()
+
+
+@pytest.mark.xdist_group(name="overpass")
+def test_isos_with_edges(loving_county):
+    _, walk_net, facilities = loving_county
+    near, far = (
+        isochrones_from_gdf(
+            facilities, network=walk_net, threshold=threshold, use_edges=True
+        )
+        for threshold in (1000, 2000)
+    )
+    assert len(far) == len(facilities)
+    assert (far.area > 0).all()
+    assert far.area.sum() > near.area.sum()
+
+
+@pytest.mark.xdist_group(name="overpass")
+def test_project_network(loving_county):
+    tracts, walk_net, _ = loving_county
     tracts = tracts.to_crs(tracts.estimate_utm_crs())
-    walk_net = project_network(walk_net, output_crs=tracts.crs)
-    nodes = walk_net.get_node_ids(tracts.centroid.x, tracts.centroid.y)
-    print(nodes)
-    # this is a flaky test because this node has no guarantee of keeping this node id
-    assert nodes[0] == 151941418
+    projected = project_network(walk_net, output_crs=tracts.crs)
+    nodes = projected.get_node_ids(tracts.centroid.x, tracts.centroid.y)
+    assert nodes.isin(projected.nodes_df.index).all()
+    # nodes of the county's roads fall within the projected county
+    xmin, ymin, xmax, ymax = tracts.total_bounds
+    assert projected.nodes_df.x.between(xmin - 1000, xmax + 1000).all()
+    assert projected.nodes_df.y.between(ymin - 1000, ymax + 1000).all()

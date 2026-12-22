@@ -23,7 +23,7 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering :: GIS",
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
     "numpy",
     "pandas",
@@ -40,14 +40,15 @@ dependencies = [
     "quilt3>=3.6",
     "pyarrow>=0.14.1",
     "contextily",
-    "tobler>=0.8.2",
+    "tobler>=0.14",
     "spopt>=0.3.0",
     "segregation>=2.1",
     "pyproj>=3",
     "pandarm",
     "pooch",
-    "ibis-framework >=0.12",
-    "duckdb"
+    "ibis-framework[duckdb]>=0.12",
+    # ibis cannot read geoparquet CRS types from duckdb 1.5 on (GH #436)
+    "duckdb<1.5",
 ]
 
 [project.urls]
@@ -72,6 +73,7 @@ tests = [
     "pytest",
     "pytest-mpl",
     "pytest-cov",
+    "pytest-xdist",
     "matplotlib",
     "matplotlib-scalebar",
     "watermark",

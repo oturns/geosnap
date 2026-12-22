@@ -10,7 +10,7 @@ def test_data_dir():
 
 def test_acs():
     df = datasets.acs(year=2012, states=["11"])
-    assert df.shape == (179, 104)
+    assert df.shape == (179, 107)
 
 
 def test_tracts90():

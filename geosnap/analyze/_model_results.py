@@ -14,6 +14,7 @@ from warnings import warn
 
 import esda
 import geopandas as gpd
+import numpy as np
 from sklearn.metrics import (
     calinski_harabasz_score,
     davies_bouldin_score,
@@ -281,11 +282,12 @@ class ModelResults:
             elif self.pooling == "pooled":
                 # if pooled, scale the whole series at once
                 df.loc[:, self.columns] = self.scaler.fit_transform(df.values)
+        # esda leaves np.seterr(all="raise") set globally; errstate restores it
+        with np.errstate():
+            scores = esda.boundary_silhouette(self.df[self.columns].values, self.labels, self.W)
         return gpd.GeoDataFrame(
             {
-                "boundary_silhouette": esda.boundary_silhouette(
-                    self.df[self.columns].values, self.labels, self.W
-                ),
+                "boundary_silhouette": scores,
                 self.unit_index: df[self.unit_index],
                 self.temporal_index: df[self.temporal_index],
             },
@@ -324,12 +326,13 @@ class ModelResults:
             "Model is aspatial(lacks a W object), but has been passed to a spatial diagnostic."
             " Try aspatial diagnostics like nearest_label() or sil_scores()"
         )
+        # esda leaves np.seterr(all="raise") set globally; errstate restores it
+        with np.errstate():
+            scores = esda.path_silhouette(self.df[self.columns].values, self.labels, self.W)
         return gpd.GeoDataFrame(
             {
-                "path_silhouette": esda.path_silhouette(
-                    self.df[self.columns].values, self.labels, self.W
-                ),
-                self.unit_index: df[self.temporal_index],
+                "path_silhouette": scores,
+                self.unit_index: df[self.unit_index],
                 self.temporal_index: df[self.temporal_index],
             },
             index=self.df.index,
