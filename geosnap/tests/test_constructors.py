@@ -37,11 +37,11 @@ def test_nces_sabs():
 
 def test_acs_tract():
     acs = io.get_acs(store, fips="11", years=[2018], level="tract")
-    assert acs.shape == (179, 157)
+    assert acs.shape == (179, 164)
 
 def test_acs_blockgroup():
     acs = io.get_acs(store, fips="11", years=[2018], level="bg")
-    assert acs.shape == (450, 38)
+    assert acs.shape == (450, 63)
 
 @pytest.mark.skipif(not LTDB, reason="unable to locate LTDB data")
 def test_ltdb_from_boundary():

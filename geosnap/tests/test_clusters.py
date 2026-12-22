@@ -130,10 +130,8 @@ def test_random_state():
     reno = get_census(msa_fips="39900", datastore=DataStore())
     r1 = cluster(reno, columns=columns, method="kmeans", n_clusters=7)
     r2 = cluster(reno, columns=columns, method="kmeans", n_clusters=7)
-    card1 = r1.groupby("kmeans").count()["geoid"].values
-    card1.sort()
-    card2 = r2.groupby("kmeans").count()["geoid"].values
-    card2.sort()
+    card1 = np.sort(r1.groupby("kmeans").count()["geoid"])
+    card2 = np.sort(r2.groupby("kmeans").count()["geoid"])
     # test that the cardinalities are different
     np.testing.assert_raises(
         AssertionError, np.testing.assert_array_equal, card1, card2
@@ -148,9 +146,7 @@ def test_random_state():
     r2 = cluster(
         reno, columns=columns, method="kmeans", n_clusters=5, random_state=seed
     )
-    card1 = r1.groupby("kmeans").count()["geoid"].values
-    card1.sort()
-    card2 = r2.groupby("kmeans").count()["geoid"].values
-    card2.sort()
+    card1 = np.sort(r1.groupby("kmeans").count()["geoid"])
+    card2 = np.sort(r2.groupby("kmeans").count()["geoid"])
     # test that the cardinalities are identical
     np.testing.assert_array_equal(card1, card2)

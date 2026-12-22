@@ -1,7 +1,5 @@
 import os
-import shutil
 
-import numpy
 # import proplot
 import pytest
 import matplotlib
@@ -23,9 +21,6 @@ try:
 
 except ImportError:
     NOGRAPHVIZ=True
-
-if os.path.exists('geosnap/tests/images'):
-    shutil.rmtree('geosnap/tests/images')
 
 columns = ["median_household_income", "p_poverty_rate", "p_unemployment_rate", 'n_total_pop']
 
@@ -63,25 +58,17 @@ def test_heatmaps_no_model():
 
 
 @pytest.mark.skipif(NOGRAPHVIZ, reason="pygraphviz couldn't be imported.")
-def test_graphs():
-    try:
-        os.mkdir('geosnap/tests/images')
-    except FileExistsError:
-        pass
-    plot_transition_graphs(gdf=dc_df, output_dir='geosnap/tests/images', cluster_col='ward')
-    assert len(os.listdir('geosnap/tests/images')) == 6
+def test_graphs(tmp_path):
+    plot_transition_graphs(gdf=dc_df, output_dir=str(tmp_path), cluster_col='ward')
+    assert len(os.listdir(tmp_path)) == 6
 
-def test_animation():
-    if not os.path.exists('geosnap/tests/images'):
-            os.mkdir('geosnap/tests/images')
-    animate_timeseries(dc_df, column='ward', categorical=True, filename='geosnap/tests/images/animation.gif', dpi=50)
-    assert 'animation.gif' in os.listdir('geosnap/tests/images')
+def test_animation(tmp_path):
+    animate_timeseries(dc_df, column='ward', categorical=True, filename=str(tmp_path / 'animation.gif'), dpi=50)
+    assert 'animation.gif' in os.listdir(tmp_path)
 
-def test_violins():
-    if not os.path.exists('geosnap/tests/images'):
-            os.mkdir('geosnap/tests/images')
-    plot_violins_by_cluster(dc_df, cluster_col='ward', columns=columns, savefig='geosnap/tests/images/violins.png', dpi=50)
-    assert 'violins.png' in os.listdir('geosnap/tests/images')
+def test_violins(tmp_path):
+    plot_violins_by_cluster(dc_df, cluster_col='ward', columns=columns, savefig=str(tmp_path / 'violins.png'), dpi=50)
+    assert 'violins.png' in os.listdir(tmp_path)
 
 def test_boundary_silplot():
     p = region_mod[1990].plot_boundary_silhouette(dpi=50,)
@@ -95,10 +82,12 @@ def test_path_silplot():
 
 def test_next_label_plot():
     p = cluster_mod.plot_next_best_label()
-    assert isinstance(p, numpy.ndarray
-)
+    # one axis per year (three) or the grid that holds them; ultraplot returns its own
+    # grid type, matplotlib an array
+    assert len(p) >= 3
 
 def test_silmap_plot():
     p = cluster_mod.plot_silhouette_map(dpi=50, )
-    assert isinstance(p, numpy.ndarray
-)
+    # one axis per year (three) or the grid that holds them; ultraplot returns its own
+    # grid type, matplotlib an array
+    assert len(p) >= 3

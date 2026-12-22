@@ -17,7 +17,7 @@ dependencies:
   - tqdm
   - quilt3 >=3.6
   - xlrd
-  - tobler >=0.8.2
+  - tobler >=0.14
   - spopt >=0.3.0
   - segregation >=2.0
   - pyproj >=3
@@ -26,6 +26,7 @@ dependencies:
   - osmnx
   - pygraphviz
   - ibis-framework
+  - python-duckdb<1.5
 
   # testing
   - jupyter

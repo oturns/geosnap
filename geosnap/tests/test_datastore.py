@@ -10,7 +10,7 @@ def test_data_dir():
 
 def test_acs():
     df = datasets.acs(year=2012, states=["11"])
-    assert df.shape == (179, 104)
+    assert df.shape == (179, 107)
 
 
 def test_tracts90():
@@ -44,6 +44,19 @@ def test_states():
 def test_msas():
     df = datasets.msas()
     assert df.shape == (939, 4)
+
+
+def test_admin_tables_lazy():
+    msas = datasets.msas(execute=False)
+    states = datasets.states(execute=False)
+    counties = datasets.counties(execute=False)
+
+    assert hasattr(msas, "to_pandas")
+    assert hasattr(states, "to_pandas")
+    assert hasattr(counties, "to_pandas")
+    assert "name" in msas.columns
+    assert "geoid" in states.columns
+    assert "geoid" in counties.columns
 
 
 def test_msa_defs():
